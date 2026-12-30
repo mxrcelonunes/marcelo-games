@@ -1,0 +1,46 @@
+# REF = commit do GitHub que vai para o ar
+services:
+  jogo:
+    image: oven/bun:1-alpine
+    restart: unless-stopped
+    environment:
+      PORT: "8080"
+      ORIGIN: https://jogos.mxrcelo.io
+      REF: ${REF}
+    volumes: ["codigo:/app"]
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        if [ ! -f /app/$$REF/pronto ]; then
+          bun -e 'const r=await fetch("https://codeload.github.com/mxrcelonunes/marcelo-games/tar.gz/"+process.env.REF);if(!r.ok)throw new Error("GitHub respondeu "+r.status);await Bun.write("/app/c.tgz",await r.arrayBuffer())'
+          mkdir -p /app/$$REF
+          tar xzof /app/c.tgz -C /app/$$REF --strip-components=1
+          touch /app/$$REF/pronto
+        fi
+        cd /app/$$REF
+        exec bun run server.ts
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    pids_limit: 100
+    logging: &log
+      driver: json-file
+      options: { max-size: 5m, max-file: "2" }
+  porta:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [jogo]
+    ports: ["80:80", "443:443"]
+    volumes: ["certificado:/data"]
+    command: caddy reverse-proxy --from jogos.mxrcelo.io --to jogo:8080
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    mem_limit: 256m
+    logging: *log
+volumes:
+  codigo:
+  certificado:
