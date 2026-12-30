@@ -495,3 +495,4 @@ body[data-g=cidade] .shell main:not(.setup){padding-top:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.fx span{animation:none!important}}
 .pl ul.faces{grid-template-columns:repeat(auto-fill,minmax(74px,1fr))}
 .lobby .codebox{background:var(--gc)}
+.btn.go:disabled{opacity:1;background:var(--bg3);color:var(--mut);box-shadow:none}

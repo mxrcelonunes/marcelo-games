@@ -3507,7 +3507,7 @@ function btInit(cfg,now){const g={ph:'play',ta:cfg.a,tb:cfg.b,fmt:cfg.fmt,gl:cfg
 function btMsg(g,t,x){g.msg={n:(g.msg?g.msg.n:0)+1,t,x}}
 function btShoot(g,s,vx,vy,now){if(g.ph!=='play'||g.out[s]||btTeamOf(s)!==g.pos)return false;const sp=Math.sqrt(vx*vx+vy*vy),mx=BF.MAXV*btMult(g,s)*1.001;if(!(sp>0))return false;if(sp>mx){vx*=mx/sp;vy*=mx/sp}
  const from=g.pc.map(p=>p.slice());vx=btQ(vx);vy=btQ(vy);const r=btSim(from,g.out,s,vx,vy);g.n++;g.shot={n:g.n,s,vx:btQ(vx),vy:btQ(vy),from};g.pc=r.pc;if(g.st)g.st[g.pos][0]++;const ev=r.ev,T=g.pos,O=1-T,tn=t=>btTeam(t?g.tb:g.ta).s;
- if(ev.goal){const sc=ev.goal===1?0:1;g.sc[sc]++;btMsg(g,'gol',`GOOOL do ${tn(sc)}!`);btForm(g);g.pos=1-sc;g.tc=0;if(g.fmt==='gols'&&g.sc[sc]>=g.gl)g.ph='end';return true}
+ if(ev.goal){const sc=ev.goal===1?0:1;g.sc[sc]++;btMsg(g,'gol',`GOOOL ${btDo(tn(sc))}!`);btForm(g);g.pos=1-sc;g.tc=0;if(g.fmt==='gols'&&g.sc[sc]>=g.gl)g.ph='end';return true}
  if(ev.first==='opp'){g.fc[s]++;if(g.st)g.st[T][1]++;let txt='Falta!',t='falta';
   if(g.yc[s]>=1&&g.fc[s]>=3){g.out[s]=1;g.pc[s]=[-999,-999];txt='Cartão vermelho! Botão expulso.';t='verm';if(g.st)g.st[T][2]++}
   else if(g.yc[s]===0&&(g.fc[s]>=2||Math.random()<.3)){g.yc[s]=1;txt='Falta e cartão amarelo!';t='amar';if(g.st)g.st[T][2]++}
@@ -3515,8 +3515,8 @@ function btShoot(g,s,vx,vy,now){if(g.ph!=='play'||g.out[s]||btTeamOf(s)!==g.pos)
   if(inOwn){const sy=T===0?BF.H-95:95,dir=T===0?-1:1;g.pc[12]=[300,sy];for(let i=0;i<12;i++){if(g.out[i]||i===(T===0?0:6))continue;const p=g.pc[i];if(Math.abs(p[0]-300)<BF.AW/2+BF.R&&(T===0?p[1]>BF.H-BF.AH-BF.R:p[1]<BF.AH+BF.R))p[1]=T===0?BF.H-BF.AH-BF.R-4:BF.AH+BF.R+4}
    const st=O===0?3:9;if(!g.out[st])g.pc[st]=[300,sy+dir*(-48)];txt='Pênalti! '+txt;t='pen'}
   g.pos=O;g.tc=0;btMsg(g,t,txt);return true}
- if(ev.first==='ball'){g.tc++;if(g.tc>=3){g.pos=O;g.tc=0;btMsg(g,'vez',`3 toques. Bola do ${tn(O)}`)}else g.msg=g.msg&&{...g.msg,t:'',x:''}}
- else{g.pos=O;g.tc=0;btMsg(g,'vez',`Errou a bola. Vez do ${tn(O)}`)}return true}
+ if(ev.first==='ball'){g.tc++;if(g.tc>=3){g.pos=O;g.tc=0;btMsg(g,'vez',`3 toques. Bola ${btDo(tn(O))}`)}else g.msg=g.msg&&{...g.msg,t:'',x:''}}
+ else{g.pos=O;g.tc=0;btMsg(g,'vez',`Errou a bola. Vez ${btDo(tn(O))}`)}return true}
 function btCpu(g,lvl){const T=g.pos,ball=g.pc[12],gx=300,gy=T===0?-20:BF.H+20;let dx=gx-ball[0],dy=gy-ball[1],dl=Math.hypot(dx,dy);dx/=dl;dy/=dl;
  const cx=ball[0]-dx*(BF.R+BF.RB-2),cy=ball[1]-dy*(BF.R+BF.RB-2);let best=null,bc=1e9;
  for(let k=0;k<6;k++){const i=T*6+k;if(g.out[i])continue;const p=g.pc[i];const vx=cx-p[0],vy=cy-p[1],d=Math.hypot(vx,vy);if(d<1)continue;const al=(vx*dx+vy*dy)/d;const c=d+(1-al)*320+(k===0?260:0);if(c<bc){bc=c;best={i,vx,vy,d}}}
@@ -3541,7 +3541,8 @@ function btG(){return S.scr==='local'?S.L&&S.gid==='botao'&&S.L.g:Net.G&&Net.G.p
 const btBusy=()=>!!(BV.anim||BV.hold||BV.tw);
 function btMySide(){if(S.scr==='local'){const L=S.L;if(L.cfg.cpu)return 0;return btBusy()||!L.g?-2:L.g.pos}const G=Net.G;return G&&G.g&&G.g.side?G.g.side.indexOf(ME.id):-1}
 function btCanShoot(){const g=btG();if(!g||g.ph!=='play'||btBusy())return false;const s=btMySide();return s===g.pos||(S.scr==='local'&&!S.L.cfg.cpu)}
-function btRoot(g){return `<div id="bt-root" class="bt"><div class="bt-hud" id="bt-hud" data-keep></div><div class="bt-wrap" id="bt-wrap" data-keep><canvas id="bt-cv" aria-label="Campo de futebol de botão"></canvas><div class="bt-msg" id="bt-msg" aria-live="polite"></div></div><p class="bt-tip">Puxe um botão para trás e solte. A mira mostra o que ele vai acertar.</p></div>`}
+const btDo=n=>(n==='Chapecoense'?'da ':'do ')+n;
+function btRoot(g){return `<div id="bt-root" class="bt"><div class="bt-hud" id="bt-hud" data-keep></div><div class="bt-wrap" id="bt-wrap" data-keep><canvas id="bt-cv" aria-label="Campo de futebol de botão"></canvas><div class="bt-msg" id="bt-msg" aria-live="polite"></div></div><p class="bt-tip" id="bt-tip" data-keep>Puxe um botão para trás e solte. A mira mostra o que ele vai acertar.</p></div>`}
 function btMount(){const cv=$('#bt-cv');if(!cv||cv===BV.cv)return;BV.cv=cv;BV.ctx=cv.getContext('2d');
  new ResizeObserver(()=>btResize()).observe($('#bt-wrap'));btResize();
  cv.addEventListener('pointerdown',btDown);cv.addEventListener('pointermove',btMove);cv.addEventListener('pointerup',btUp);cv.addEventListener('pointercancel',()=>{BV.drag=null});
@@ -3611,9 +3612,10 @@ function btDraw(c,g,pc,now){const s=BV.scale,d=BV.dpr;if(!BV.bg)BV.bg=btBack();c
   c.strokeStyle='rgba(0,0,0,.45)';c.lineWidth=8;c.beginPath();c.arc(x,y,r+10,0,7);c.stroke();c.strokeStyle=v.pw>.85?'#ff5a4a':v.pw>.5?'#ffb547':'#7bd389';c.lineWidth=6;c.beginPath();c.arc(x,y,r+10,-Math.PI/2,-Math.PI/2+v.pw*Math.PI*2);c.stroke()}
  BV.sparks=BV.sparks.filter(q=>now-q.t<260);for(const q of BV.sparks){const k=(now-q.t)/260,[x,y]=P(q.x,q.y);c.strokeStyle=`rgba(255,244,190,${1-k})`;c.lineWidth=2;for(let n=0;n<6;n++){const a=n*Math.PI/3+.3,r0=(5+k*16)*(.5+q.f),r1=r0+5;c.beginPath();c.moveTo(x+Math.cos(a)*r0,y+Math.sin(a)*r0);c.lineTo(x+Math.cos(a)*r1,y+Math.sin(a)*r1);c.stroke()}}}
 function btHud(){const h=$('#bt-hud');const g=btG();if(!h||!g||!g.sc)return;if((BV.anim||(g.shot&&g.shot.n!==BV.shown))&&h.innerHTML)return;const TA=btTeam(g.ta),TB=btTeam(g.tb),me=btMySide(),T=g.pos?TB:TA;
- const loc=S.scr==='local',who=loc?(S.L.cfg.cpu?(g.pos===0?'Sua vez':'Vez da máquina'):`Vez do ${T.n}`):(me===g.pos?'Sua vez!':`Vez do ${T.n}`);
+ const loc=S.scr==='local',who=loc?(S.L.cfg.cpu?(g.pos===0?'Sua vez':'Vez da máquina'):`Vez ${btDo(T.n)}`):(me===g.pos?'Sua vez!':`Vez ${btDo(T.n)}`);
  const L=BV.flip?[TB,1]:[TA,0],R=BV.flip?[TA,0]:[TB,1],mine=loc?(!S.L.cfg.cpu||g.pos===0):me===g.pos;
- h.innerHTML=`<div class="led"><span class="${g.pos===L[1]?'on':''}">${btDisc(L[0])}<i>${L[0].s}</i></span><b>${g.sc[L[1]]}</b><u>×</u><b>${g.sc[R[1]]}</b><span class="r ${g.pos===R[1]?'on':''}"><i>${R[0].s}</i>${btDisc(R[0])}</span></div><div class="bt-st"><span class="bt-who ${mine?'me':''}">${esc(who)}</span><span class="tq" aria-label="Toque ${Math.min(g.tc+1,3)} de 3">${[0,1,2].map(i=>`<i class="${i<g.tc?'':'on'}"></i>`).join('')}toques</span>${g.end?timer(g.end,{beep:1}):`<span>Até ${g.gl} gols</span>`}</div>`}
+ h.innerHTML=`<div class="led"><span class="${g.pos===L[1]?'on':''}">${btDisc(L[0])}<i>${L[0].s}</i></span><b>${g.sc[L[1]]}</b><u>×</u><b>${g.sc[R[1]]}</b><span class="r ${g.pos===R[1]?'on':''}"><i>${R[0].s}</i>${btDisc(R[0])}</span></div><div class="bt-st"><span class="bt-who ${mine?'me':''}">${esc(who)}</span><span class="tq" aria-label="Toque ${Math.min(g.tc+1,3)} de 3">${[0,1,2].map(i=>`<i class="${i<g.tc?'':'on'}"></i>`).join('')}toques</span>${g.end?timer(g.end,{beep:1}):`<span>Até ${g.gl} gols</span>`}</div>`;
+ const tip=$('#bt-tip');if(tip){const t=mine?'Puxe um botão para trás e solte. A mira mostra o que ele vai acertar.':loc?'A máquina está pensando na jogada.':me===0||me===1?'Espere a sua vez.':'Você está na torcida.';if(tip.textContent!==t)tip.textContent=t}}
 GAMES.botao={name:'Brasileirão de Botão',line:'Os 20 times da Série A 2026. Juiz, cartão e pênalti.',ppl:'2 jogadores (ou contra a máquina)',
  localHint:'Dois no mesmo celular ou contra a máquina',onlineHint:'Cada técnico no seu celular, a turma assiste',
  rules:'Cada técnico escolhe um time. Puxe o botão como um estilingue e chute. Acertou a bola, joga de novo (até 3 toques). Acertar o adversário antes da bola é falta, e o juiz pode dar cartão. Falta na própria área é pênalti.',
