@@ -24,5 +24,6 @@ ver=hashlib.sha256(((O/'app.css').read_text()+(O/'app.js').read_text()+site).enc
 (O/'sw.js').write_text((S/'sw.js').read_text().replace('__VER__',ver))
 gf='<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;500;600;700;800;900&family=Limelight&display=swap" rel="stylesheet">\n'
 assert '</script' not in js
-(R/'marcelo-games.html').write_text(base+gf+'<style>'+css+'</style></head>\n'+body+'<script>'+js+'</script></body></html>\n')
+busca='<meta name="claude:search" content="Coletânea de jogos de festa em português, em tema escuro com cara de fliperama: Cidade Dorme (tipo máfia ou lobisomem), Não Pode (palavras proibidas, tipo tabu), Quem Sou Eu (jogo da testa), Eu Duvido (verdade ou mentira) e Brasileirão de Botão (futebol de botão). Dá para jogar num celular só ou em sala online por código.">\n'
+(R/'marcelo-games.html').write_text(base.replace('</title>\n','</title>\n'+busca,1)+gf+'<style>'+css+'</style></head>\n'+body+'<script>'+js+'</script></body></html>\n')
 print('versão',ver,{p.name:p.stat().st_size for p in O.iterdir() if p.is_file()})
